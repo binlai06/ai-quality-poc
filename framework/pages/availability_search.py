@@ -54,7 +54,9 @@ class AvailabilitySearch(BasePage):
 
     def room_card(self, room_id: int) -> Locator:
         """The card of one room, found through its "Book now" link to /reservation/<id>."""
-        # CSS only: the link href carries the searched dates (/reservation/1?checkin=...).
+        # CSS only: no role, label or test id holds the room id.
+        # It is only in the link href (/reservation/<id>?checkin=...).
+        # The "?" stops room 1 from matching room 10.
         link = self.page.locator(f'a[href^="/reservation/{room_id}?"]')
         return self.room_cards.filter(has=link)
 
