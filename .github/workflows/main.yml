@@ -44,11 +44,29 @@ jobs:
           .venv/bin/playwright install --with-deps chromium
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
+      - name: Cache Maven downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ env.RBP_COMMIT }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+
       - name: Build the RBP jars (Maven in a container)
         working-directory: rbp
         run: |
-          docker run --rm -v "$PWD":/app -v "$HOME/.m2":/root/.m2 -w /app \
-            maven:3.9-eclipse-temurin-26 mvn clean package -DskipTests -pl '!assets'
+          # Maven Central sometimes answers 429 (too many requests): retry, then fail.
+          update_flag=""
+          for attempt in 1 2 3; do
+            if docker run --rm -v "$PWD":/app -v "$HOME/.m2":/root/.m2 -w /app \
+                 maven:3.9-eclipse-temurin-26 mvn clean package -DskipTests -pl '!assets' $update_flag; then
+              exit 0
+            fi
+            echo "Maven build failed (attempt $attempt of 3), waiting 30 s"
+            update_flag="-U"
+            sleep 30
+          done
+          exit 1
 
       - name: Start RBP
         working-directory: rbp
