@@ -1,7 +1,7 @@
-pytest
-pytest-xdist
-requests
-pydantic
-faker
-ruff
-pytest-playwright
+pytest==9.2.0
+pytest-xdist==3.8.0
+requests==2.34.2
+pydantic==2.14.2
+faker==40.44.0
+ruff==0.17.3
+pytest-playwright==0.10.0
