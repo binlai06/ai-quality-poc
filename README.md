@@ -18,7 +18,7 @@ The application under test is the [Restful Booker Platform](https://github.com/m
 | Bugs found | #1, #2, #3, #4, #7, #8 (GitHub issues and strict xfail tests) and #26 (concurrency; its race test is excluded from the default run) |
 | Release verdict | `ci/release_gate.py` (script, not the LLM): four gates, verdict BLOCKED, APPROVED_WITH_KNOWN_RISKS or APPROVED; latest report in `docs/reports/` |
 | Guardrails | GitHub ruleset on `main` (pull request required, no force push) plus `.claude/settings.json` |
-| CI | GitHub Actions: `pr.yml` (lint and unit tests on every pull request), `main.yml` (RBP built in the runner at a pinned commit, warm-up run, full suite, release gate) |
+| CI | GitHub Actions: `pr.yml` (lint and unit tests on every pull request), `main.yml` (RBP built in the runner at a pinned commit with a cached Maven repository, warm-up run, full suite, release gate). The same lint and unit checks also run as a Jenkins pipeline (`Jenkinsfile`) |
 | Next | Rehearsals and the demo |
 
 ## What is in the repo
@@ -35,6 +35,7 @@ The application under test is the [Restful Booker Platform](https://github.com/m
 | Guardrails | permission rules (deny and ask), auto mode disabled | `.claude/settings.json` |
 | Configuration | environment variables with local defaults | `framework/config.py` |
 | Lint | ruff (markdown files excluded) | `ruff.toml` |
+| Jenkins pipeline | the same lint and unit checks as a declarative pipeline, run in a local Jenkins | `Jenkinsfile`, `ci/jenkins/Dockerfile` |
 | Rules for humans and agents | `CLAUDE.md` and the skill `test-writing-conventions` | repo root, `.claude/skills/` |
 | Agents | Claude Code sub-agents | `.claude/agents/` |
 
@@ -158,7 +159,7 @@ Agents work on `quality/<topic>` branches. A human commits, opens a draft pull r
 1. Foundations (done)
 2. API and UI frameworks, including the booking service (done)
 3. Head of Quality and sub-agents (done: Head of Quality, Test Design, BE Automation, FE Automation, GitHub Issues)
-4. Guardrails and release gate (done), CI with GitHub Actions (done; Jenkins only if time allows), rehearsals, final demo
+4. Guardrails and release gate (done), CI with GitHub Actions and Jenkins (done), rehearsals, final demo
 
 ## Credits
 
