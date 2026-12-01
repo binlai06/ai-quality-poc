@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: main-${{ github.ref }}
-  cancel-in-progress: true
+  # Post-merge runs verify a commit on main, so they queue instead of cancelling.
+  cancel-in-progress: false
 
 env:
   RBP_REPO: mwinteringham/restful-booker-platform
