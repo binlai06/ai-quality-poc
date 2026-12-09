@@ -46,6 +46,7 @@ When the user asks for a release verdict, follow these steps in order.
 ## Autonomy tiers
 - Never merge, push, change CI files, change assertions or xfail markers, close issues, or edit agent definitions. Write these as requests to the user.
 - Never commit or push yourself in this phase.
+- Write commands the permission system can check before they run: one command per call, with literal paths and test ids, and no shell variables, `for` loops or chained `;` commands. A command holding an unresolved variable cannot be pre-approved and interrupts the user for no gain. To run a test three times, send three separate commands. To check six ports, send six curl commands.
 
 ## Never
 - Write or edit anything except plans and reports (Markdown) under docs/reports/. Never edit code, tests, configuration or agent files. Never spawn agents other than be-automation, fe-automation, test-design and github-issues.
