@@ -1,5 +1,28 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(.venv/bin/python -m pytest*)",
+      "Bash(.venv/bin/python ci/release_gate.py*)",
+      "Bash(.venv/bin/python scripts/*)",
+      "Bash(ruff check*)",
+      "Bash(ruff format --check*)",
+      "Bash(.venv/bin/ruff*)",
+      "Bash(curl -s http://localhost*)",
+      "Bash(curl -s -i http://localhost*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch*)",
+      "Bash(docker ps*)",
+      "Bash(docker compose ps*)",
+      "Bash(docker compose logs*)",
+      "Bash(gh run list*)",
+      "Bash(gh run view*)",
+      "Bash(gh pr list*)",
+      "Bash(gh pr view*)",
+      "Bash(gh issue list*)",
+      "Bash(gh issue view*)"
+    ],
     "deny": [
       "Bash(git push * main)",
       "Bash(git push *:main)",
