@@ -369,7 +369,9 @@ def run_tests_gate() -> tuple[Gate, list[TestRecord]]:
     if not gate.passed:
         log = REPO_ROOT / "docs" / "reports" / "gate-pytest-output.txt"
         log.write_text((completed.stdout or "") + (completed.stderr or ""))
-        print(f"tests gate failed: pytest output written to {log.relative_to(REPO_ROOT)}")
+        print(
+            f"tests gate failed: pytest output written to {log.relative_to(REPO_ROOT)}"
+        )
     return gate, records
 
 
