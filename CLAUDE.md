@@ -74,6 +74,8 @@ ruff check . && ruff format .      # lint and format
    without running it.
 3. Keep changes small and focused, one concern per commit.
 4. Commit messages follow Conventional Commits: `feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`, `refactor:`.
+   Never add AI attribution anywhere public: no `Co-Authored-By` naming a model, no session or tool links, and no
+   "Generated with" line, in a commit message, a pull request description or an issue. This repository is public.
 5. Never modify the RBP source, never commit secrets, and never push without the user's approval.
 6. When a test fails, decide whether it's a test problem or an application bug. Explain why, then propose
    a fix or a bug report.
