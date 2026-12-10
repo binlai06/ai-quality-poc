@@ -365,7 +365,12 @@ def run_tests_gate() -> tuple[Gate, list[TestRecord]]:
             TestRecord(**{**d, "stories": tuple(d["stories"])})
             for d in json.loads(results.read_text())
         ]
-    return judge_tests_gate(records, completed.returncode), records
+    gate = judge_tests_gate(records, completed.returncode)
+    if not gate.passed:
+        log = REPO_ROOT / "docs" / "reports" / "gate-pytest-output.txt"
+        log.write_text((completed.stdout or "") + (completed.stderr or ""))
+        print(f"tests gate failed: pytest output written to {log.relative_to(REPO_ROOT)}")
+    return gate, records
 
 
 def run_traceability_gate() -> Gate:

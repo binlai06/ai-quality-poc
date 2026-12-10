@@ -14,3 +14,4 @@ test-results/
 !docs/reports/
 .playwright-mcp/
 docs/reports/release-verdict.json
+docs/reports/gate-pytest-output.txt

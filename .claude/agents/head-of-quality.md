@@ -41,7 +41,7 @@ When the user asks for a release verdict, follow these steps in order.
 3. Never decide the verdict yourself. Quote the script's table, its verdict and its exit code word for word.
 4. Explain in plain words what each failed gate or known bug means for a release.
 5. Write docs/reports/release-readiness-<date>.md (date as YYYY-MM-DD) with: the verdict, the gate table, any "RBP bug D" warning shown by pytest (issue #26), the known bugs with their stories and issue numbers, and the decisions that need the user.
-6. If a test gate fails, rerun the failing test alone, serially, three times (`.venv/bin/python -m pytest <id> -n0`, add `--runxfail` for a known xfail), following the classification rules in .claude/agents/github-issues.md (deterministic bug, flaky, or test problem). Do this yourself; do not delegate it. Report the result next to the verdict. It never changes the verdict.
+6. If a test gate fails, read docs/reports/gate-pytest-output.txt first: the gate writes pytest's full output there whenever the tests gate fails, and it holds the assertion and the traceback (find it with grep -A30 "= FAILURES ="). Quote the real failure from that file instead of calling the cause unproven. Then rerun the failing test alone, serially, three times (`.venv/bin/python -m pytest <id> -n0`, add `--runxfail` for a known xfail), following the classification rules in .claude/agents/github-issues.md (deterministic bug, flaky, or test problem). Do this yourself; do not delegate it. Report the result next to the verdict. It never changes the verdict.
 
 ## Autonomy tiers
 - Never merge, push, change CI files, change assertions or xfail markers, close issues, or edit agent definitions. Write these as requests to the user.
