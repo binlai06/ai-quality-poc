@@ -14,8 +14,10 @@ from framework.cleanup import RoomCleanup
 from framework.factories.room_factory import MAX_PRICE, MIN_PRICE, RoomFactory
 from framework.models.room import Room, RoomList, ServiceError
 
-# Issue D: concurrent creates can return another client's room. Every test that creates
-# rooms must stay in this file, which `--dist loadfile` (pytest.ini) runs on one worker.
+# Issue D (#26): concurrent creates can return another client's room. `--dist loadfile`
+# (pytest.ini) keeps this file on one worker, but the `created_room` fixture creates rooms
+# from four other files too, so creates still overlap across workers. Tests that need their
+# own room therefore resolve it with the `room_from_response` fixture, never from the body.
 pytestmark = [pytest.mark.api, pytest.mark.service]
 
 fake = Faker()
@@ -65,7 +67,10 @@ def test_get_created_room_returns_same_room(
 
 @pytest.mark.regression
 def test_create_room_returns_201_and_room(
-    service_room_client: RoomClient, auth_token: str, room_cleanup: RoomCleanup
+    service_room_client: RoomClient,
+    auth_token: str,
+    room_cleanup: RoomCleanup,
+    room_from_response: Callable[[requests.Response, str], Room],
 ) -> None:
     payload = RoomFactory.build()
 
@@ -73,7 +78,7 @@ def test_create_room_returns_201_and_room(
     room_cleanup.track(response)
 
     assert response.status_code == 201
-    room = Room.model_validate(response.json())
+    room = room_from_response(response, payload.roomName)
     assert room.roomid > 0
     assert room.model_dump(exclude={"roomid"}) == payload.model_dump()
 
@@ -90,6 +95,7 @@ def test_create_room_with_boundary_price_returns_201(
     service_room_client: RoomClient,
     auth_token: str,
     room_cleanup: RoomCleanup,
+    room_from_response: Callable[[requests.Response, str], Room],
     price: int,
 ) -> None:
     payload = RoomFactory.build(roomPrice=price)
@@ -98,7 +104,7 @@ def test_create_room_with_boundary_price_returns_201(
     room_cleanup.track(response)
 
     assert response.status_code == 201
-    room = Room.model_validate(response.json())
+    room = room_from_response(response, payload.roomName)
     assert room.roomPrice == price
 
 

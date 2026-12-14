@@ -1,8 +1,10 @@
 """Shared pytest fixtures."""
 
-from collections.abc import Iterator
+import warnings
+from collections.abc import Callable, Iterator
 
 import pytest
+import requests
 
 from framework import config
 from framework.api.auth_client import AuthClient
@@ -78,8 +80,37 @@ def _find_room_by_name(client: RoomClient, name: str) -> Room:
 
 
 @pytest.fixture
+def room_from_response(
+    service_room_client: RoomClient,
+) -> Callable[[requests.Response, str], Room]:
+    """Resolve a room create response to the room that was actually asked for.
+
+    RBP bug D (issue #26): with creates in flight on several xdist workers, POST /room can
+    answer with another request's room. `--dist loadfile` only serialises one file, and the
+    `created_room` fixture is used from five files, so creates do overlap. Any test that
+    needs its own room must go through this instead of trusting the response body.
+    """
+
+    def resolve(response: requests.Response, expected_name: str) -> Room:
+        room = Room.model_validate(response.json())
+        if room.roomName != expected_name:
+            warnings.warn(
+                "RBP bug D: room response was another request's room "
+                f"(asked for {expected_name}, got {room.roomName})",
+                stacklevel=2,
+            )
+            room = _find_room_by_name(service_room_client, expected_name)
+        return room
+
+    return resolve
+
+
+@pytest.fixture
 def created_room(
-    service_room_client: RoomClient, auth_token: str, room_cleanup: RoomCleanup
+    service_room_client: RoomClient,
+    auth_token: str,
+    room_cleanup: RoomCleanup,
+    room_from_response: Callable[[requests.Response, str], Room],
 ) -> Room:
     """A fresh room, created through the room service and deleted after the test."""
     payload = RoomFactory.build()
@@ -87,19 +118,7 @@ def created_room(
     room_cleanup.track(response)
     if response.status_code != 201:
         pytest.fail(f"room setup failed: {response.status_code}")
-    room = Room.model_validate(response.json())
-    if room.roomName != payload.roomName:
-        # RBP bug D (issue #26): the response holds another request's room. Our room exists
-        # under its own id, so find it by the name we sent.
-        import warnings
-
-        warnings.warn(
-            "RBP bug D: room response was another request's room "
-            f"(asked for {payload.roomName}, got {room.roomName})",
-            stacklevel=1,
-        )
-        room = _find_room_by_name(service_room_client, payload.roomName)
-    return room
+    return room_from_response(response, payload.roomName)
 
 
 @pytest.fixture(scope="session")
