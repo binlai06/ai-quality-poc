@@ -12,7 +12,7 @@ The application under test is the [Restful Booker Platform](https://github.com/m
 
 | | |
 |---|---|
-| Current result | **106 passed, 21 expected failures (known bugs)**, 1 race test excluded (72 API and UI tests plus 34 unit tests of the release gate) |
+| Current result | **106 passed, 21 expected failures (known bugs)**, 1 race test excluded (64 API and UI tests plus 42 unit tests of the release gate and the traceability checker) |
 | Stories covered | BOOK-1 "As a guest, I can book a room"; BOOK-2 "As a guest, I can check which rooms are available for my dates" |
 | Agents | Head of Quality, Test Design, BE Automation, FE Automation, GitHub Issues |
 | Bugs found | #1, #2, #3, #4, #7, #8 (GitHub issues and strict xfail tests) and #26 (concurrency; its race test is excluded from the default run) |
