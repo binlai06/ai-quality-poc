@@ -18,7 +18,7 @@ The application under test is the [Restful Booker Platform](https://github.com/m
 | Bugs found | #1, #2, #3, #4, #7, #8 (GitHub issues and strict xfail tests) and #26 (concurrency; its race test is excluded from the default run) |
 | Release verdict | `ci/release_gate.py` (script, not the LLM): four gates, verdict BLOCKED, APPROVED_WITH_KNOWN_RISKS or APPROVED; latest report in `docs/reports/` |
 | Guardrails | GitHub ruleset on `main` (pull request required, no force push) plus `.claude/settings.json` |
-| CI | GitHub Actions: `pr.yml` (lint and unit tests on every pull request), `main.yml` (RBP built in the runner at a pinned commit with a cached Maven repository, warm-up run, full suite, release gate). The same lint and unit checks also run as a Jenkins pipeline (`Jenkinsfile`) |
+| CI | GitHub Actions: `pr.yml` (lint and unit tests on every pull request), `main.yml` (RBP built in the runner at a pinned commit with a cached Maven repository, a reported-only canary run, the full suite, the release gate). The same lint and unit checks also run as a Jenkins pipeline (`Jenkinsfile`) |
 | Next | Rehearsals and the demo |
 
 ## What is in the repo
@@ -68,7 +68,7 @@ Head of Quality runs ci/release_gate.py, quotes the table and the exit code, exp
     -> writes docs/reports/release-readiness-<date>.md; a human signs off
 ```
 
-Next sub-agent: CI/CD (GitHub Actions).
+All five agents are built, and CI/CD is done (GitHub Actions and Jenkins). Not built: an independent `test-reviewer` that reads the test code, so today the Head of Quality verifies results by re-running them but no second agent reviews the code itself; and a `requirement-review` agent, because the stories here are one-liners rather than acceptance criteria.
 
 ## Test strategy
 
@@ -82,7 +82,7 @@ Next sub-agent: CI/CD (GitHub Actions).
 - **Tests must be able to fail:** new tests are checked by breaking the code under test on purpose (skip the click, empty answer, aborted request).
 - **Test the cause at the cheapest layer:** for example a malformed date is tested at the service, not through the slow proxy.
 
-Current result: **106 passed, 21 expected failures (known bugs)**. One booking test is occasionally flaky on the first run after a quiet period, so a warm-up run comes first and is reported, not hidden.
+Current result: **106 passed, 21 expected failures (known bugs)**. Before the release gate, CI runs the suite once as a canary: its result is reported and never blocks, so an intermittent failure is visible rather than hidden. It is not a warm-up. The earlier theory, that the first run after a quiet period was slow to settle, was tested and disproved; the real cause was concurrency, tracked as [#26](https://github.com/binlai06/ai-quality-poc/issues/26).
 
 ## Known application bugs found
 

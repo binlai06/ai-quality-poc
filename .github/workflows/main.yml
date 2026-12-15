@@ -86,7 +86,7 @@ jobs:
             if [ "$ok" != 1 ]; then docker compose -f rbp/docker-compose.yml ps; exit 1; fi
           done
 
-      - name: Warm-up run (reported, not used for the verdict)
+      - name: Canary run (reported, never blocks the build)
         run: pytest -n auto -m "not race" -q || true
 
       - name: Full suite
