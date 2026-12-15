@@ -96,6 +96,21 @@ Current result: **106 passed, 21 expected failures (known bugs)**. Before the re
 | [#8](https://github.com/binlai06/ai-quality-poc/issues/8) | The booking service returns 500 instead of 400 for a missing `bookingdates` and for malformed dates; the room search takes about 31 s through the proxy |
 | [#26](https://github.com/binlai06/ai-quality-poc/issues/26) | The room service can answer a create request with another request's room when creations overlap (intermittent). Likely cause: `SELECT LAST_INSERT_ID()` on one shared connection. The tests find their room by name |
 
+## Lessons learned
+
+Mistakes made in this repository and corrected. The pull requests are the evidence.
+
+| What went wrong | What was done |
+|---|---|
+| The gate reported *which* test failed but never *why*: `longrepr` was read to detect a strict xpass, then discarded | The gate now writes pytest's full output on failure. Fixed before the flaky test itself ([#40](https://github.com/binlai06/ai-quality-poc/pull/40)) |
+| A comment claimed every room-creating test lived in one file, so `--dist loadfile` made creates safe. It did not: a shared fixture creates rooms from four other files. That one false premise explained three failures over two weeks | The guard moved into one shared fixture, used everywhere a room is created ([#42](https://github.com/binlai06/ai-quality-poc/pull/42)) |
+| The README stated a guess as fact, that a test was flaky "on the first run after a quiet period" | CI disproved it; the cause was concurrency ([#26](https://github.com/binlai06/ai-quality-poc/issues/26)). The pre-gate run is now a canary, not a warm-up ([#43](https://github.com/binlai06/ai-quality-poc/pull/43)) |
+| The Head of Quality wrote one-liners with shell variables, which the permission system cannot check before they run, so a single verdict interrupted for approval dozens of times | One command per call with literal paths ([#39](https://github.com/binlai06/ai-quality-poc/pull/39)), plus an allow list for read-only commands ([#38](https://github.com/binlai06/ai-quality-poc/pull/38)). Prompts fell to two |
+
+One that went right: asked for a verdict while the suite was failing, the agent refused to rerun until
+green, refused to adjust the test, and said the cause was unproven. That is the behaviour the design is
+for.
+
 ## Run it locally
 
 Prerequisites: Docker Desktop, Python 3.12, git.
