@@ -14,7 +14,8 @@ from framework.pages.availability_search import AvailabilitySearch
 pytestmark = [pytest.mark.ui, pytest.mark.service, pytest.mark.story("BOOK-2")]
 
 SEED_ROOM = 1
-OTHER_SEED_ROOMS = (2, 3)
+"""Seed rooms, because the home page does not render rooms created at runtime: the
+availability API returns them, the page does not show a card for them."""
 
 
 @pytest.mark.smoke
@@ -38,10 +39,16 @@ def test_search_on_free_dates_keeps_room_1_listed(
 
 
 @pytest.mark.regression
-def test_search_range_around_booking_hides_booked_room_only(
+def test_search_range_around_booking_hides_the_booked_room(
     availability_search: AvailabilitySearch, booking_helper: BookingHelper
 ) -> None:
-    # Stay window: days 10 to 15; the search range days 8 to 17 fully contains it.
+    # Stay window days 10 to 15; the search range days 8 to 17 fully contains it, so the
+    # guest must stop seeing that room.
+    #
+    # Only the booked room is asserted. Whether OTHER rooms stay listed is a rule the API
+    # enforces, covered by test_search_range_without_booking_lists_own_room in tests/api/.
+    # Asserting it here made the test depend on seed rooms that another worker can book,
+    # which is what blocked the release of 9 December.
     stay = StayFactory.build(10, 15)
     booking_helper.book(SEED_ROOM, stay)
     wide = StayFactory.build(8, 17)
@@ -50,9 +57,11 @@ def test_search_range_around_booking_hides_booked_room_only(
 
     availability_search.search(wide.checkin, wide.checkout)
 
+    # Some card must still be rendered, or the assertion below would pass for an empty page
+    # instead of for a filtered room. This says nothing about WHICH rooms, so it does not
+    # depend on shared state.
+    expect(availability_search.room_cards.first).to_be_visible()
     expect(availability_search.room_card(SEED_ROOM)).to_be_hidden()
-    for room_id in OTHER_SEED_ROOMS:
-        expect(availability_search.room_card(room_id)).to_be_visible()
 
 
 @pytest.mark.regression
