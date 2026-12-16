@@ -110,4 +110,8 @@ Run new tests alone first, then again with `-n auto`, then the whole suite.
 - Date pickers: after filling a date field, press `Escape` so the picker closes and does not cover the next field.
 - Scope a locator to its section of the page (a form, a card, a table row) before choosing by role or text,
   because the same label can appear in several sections.
+- A negative assertion is satisfied by an element that was never rendered: `to_be_hidden()` passes
+  for a locator that resolves to nothing. Assert something positive in the same test, such as that the
+  list rendered at all, or the test goes green for the wrong reason. This produced a false pass on
+  16 December 2026.
 - Keep UI tests to critical journeys; use API tests for everything else.
